@@ -4,7 +4,8 @@ import { motion } from "framer-motion";
 import { ArrowLeft, ArrowRight, User, Baby, Heart, Users, Brain, Laptop, Smile, BookOpen, Briefcase, Sparkles, type LucideIcon } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
-import { useSiteContent } from "@/context/SiteContent";
+import { useSiteContent, type SiteContent } from "@/context/SiteContent";
+import siteDefaults from "@/content/site-defaults.json";
 
 const iconMap: Record<string, LucideIcon> = {
   User, Baby, Smile, Heart, Users, Brain, Laptop, BookOpen, Briefcase, Sparkles,
@@ -24,7 +25,10 @@ const slugify = (s: string): string =>
 const ServiceDetail = () => {
   const { slug } = useParams<{ slug: string }>();
   const { services } = useSiteContent();
-  const tiles = services?.tiles || [];
+  // Same fallback as ServicesSection: without it, the default tiles shown on the
+  // homepage linked to "Szolgáltatás nem található".
+  const tiles: NonNullable<NonNullable<SiteContent["services"]>["tiles"]> =
+    services?.tiles?.length ? services.tiles : siteDefaults.zuglo.services.tiles;
   // Match on explicit slug first, fall back to slugified title.
   const tile = tiles.find((t) => {
     const tileSlug = t.slug?.trim() || (t.title ? slugify(t.title) : "");
@@ -55,7 +59,6 @@ const ServiceDetail = () => {
 
   const Icon = iconMap[tile.icon || ""] ?? User;
   const pageTitle = `${tile.title} | Zuglói Pszichológiai Központ`;
-  const pageDescription = tile.description || `${tile.title} a Zuglói Pszichológiai Központban.`;
   const paragraphs = (tile.content || "").split(/\n\n+/).filter((p) => p.trim().length);
 
   // Suggest related services (everything except current). Use the same
@@ -69,11 +72,9 @@ const ServiceDetail = () => {
 
   return (
     <>
+      {/* Description, canonical, Open Graph and structured data come from the server (seo.js). */}
       <Helmet>
         <title>{pageTitle}</title>
-        <meta name="description" content={pageDescription.slice(0, 155)} />
-        <meta property="og:title" content={pageTitle} />
-        <meta property="og:description" content={pageDescription.slice(0, 155)} />
       </Helmet>
       <Navbar />
 

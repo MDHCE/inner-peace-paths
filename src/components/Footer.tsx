@@ -1,19 +1,19 @@
 import { useSiteContent } from "@/context/SiteContent";
+import siteDefaults from "@/content/site-defaults.json";
+
+// Shared with the server (seo.js): the structured data's sameAs is built from
+// these same links, so the footer and the schema cannot disagree.
+const D = siteDefaults.zuglo.footer;
 
 const Footer = () => {
   const { footer } = useSiteContent();
-  const intro = footer?.intro ?? "Komplex pszichológiai és pszichiáter szakorvosi járóbeteg ellátás Budapest XIV. kerületében.";
+  const intro = footer?.intro ?? D.intro;
   const operatorHeading = footer?.operator_heading ?? "Üzemeltető";
-  const operatorLines = footer?.operator_lines?.length ? footer.operator_lines : [
-    "M10 Kft.",
-    "1118 Budapest, Ménesi út 10. 1. em. 2.",
-    "Adószám: 26511995-2-43",
-    "Cégjegyzékszám: 01-09-329532",
-  ];
+  const operatorLines = footer?.operator_lines?.length ? footer.operator_lines : D.operator_lines;
   const followHeading = footer?.follow_heading ?? "Követés";
-  const facebookUrl = footer?.facebook_url ?? "https://www.facebook.com/gellerthegyirendelo/";
-  const instagramUrl = footer?.instagram_url ?? "https://www.instagram.com/zugloirendelo/";
-  const neakNumber = footer?.neak_number ?? "NEAK szám: 513289";
+  const facebookUrl = footer?.facebook_url ?? D.facebook_url;
+  const instagramUrl = footer?.instagram_url ?? D.instagram_url;
+  const neakNumber = footer?.neak_number ?? D.neak_number;
 
   return (
     <footer className="bg-foreground text-primary-foreground/70 py-12">

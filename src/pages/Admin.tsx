@@ -65,7 +65,6 @@ const AUDIENCE_LABELS: Record<Therapist["audience"], string> = {
 
 const SITE_LABELS: Record<string, string> = {
   zuglo: "Zuglói Pszichológiai Központ",
-  gellert: "Gellérthegyi Rendelő",
 };
 
 const TYPE_LABELS: Record<SocialPost["type"], string> = {
@@ -347,7 +346,7 @@ const Admin = () => {
                   Szakemberek ({therapists.length})
                 </h2>
                 <div className="flex gap-2">
-                  {["", "zuglo", "gellert"].map((f) => (
+                  {["", ...Object.keys(SITE_LABELS)].map((f) => (
                     <button
                       key={f}
                       onClick={() => setSiteFilter(f)}
@@ -524,10 +523,8 @@ const Admin = () => {
                         <p className="text-xs text-muted-foreground">{t.title}</p>
                         <div className="flex gap-1 mt-1 flex-wrap">
                           {(t.sites || []).map((s) => (
-                            <span key={s} className={`rounded-full px-2 py-0.5 text-[10px] font-medium ${
-                              s === "zuglo" ? "bg-blue-100 text-blue-700" : "bg-green-100 text-green-700"
-                            }`}>
-                              {s === "zuglo" ? "Zugló" : "Gellért"}
+                            <span key={s} className="rounded-full px-2 py-0.5 text-[10px] font-medium bg-blue-100 text-blue-700">
+                              {s === "zuglo" ? "Zugló" : s}
                             </span>
                           ))}
                           {t.audience && (

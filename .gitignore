@@ -25,3 +25,6 @@ data/uploads/
 *.njsproj
 *.sln
 *.sw?
+
+# Export made by scripts/remove-gellert-data.mjs — personal data, never commit
+gellert-handover/

@@ -1,0 +1,69 @@
+{
+  "zuglo": {
+    "name": "Zuglói Pszichológiai Központ",
+    "description": "Komplex pszichológiai ellátás Budapest XIV. kerületében: felnőtt terápia, gyermekterápia, párterápia, családterápia és pszichodiagnosztika.",
+    "services": {
+      "tiles": [
+        {
+          "icon": "User",
+          "slug": "felnott-egyeni-terapia",
+          "title": "Felnőtt egyéni terápia",
+          "description": "Klinikai szakpszichológia, pszichológiai tanácsadás, személyiségvizsgálat, autogén tréning és relaxáció."
+        },
+        {
+          "icon": "Smile",
+          "slug": "gyermekterapia",
+          "title": "Gyermekterápia",
+          "description": "Nevelési tanácsadás, iskolaérettség vizsgálata, ADHD diagnosztika, viselkedéses zavarok kezelése."
+        },
+        {
+          "icon": "Heart",
+          "slug": "parterapia",
+          "title": "Párterápia",
+          "description": "Kommunikációs problémák, válságok feldolgozása, kapcsolati minták felismerése és átalakítása."
+        },
+        {
+          "icon": "Users",
+          "slug": "csaladterapia",
+          "title": "Családterápia",
+          "description": "Gyermeknevelési problémák, családi kommunikáció, családi rendszerek vizsgálata és támogatása."
+        },
+        {
+          "icon": "Brain",
+          "slug": "pszichodiagnosztika",
+          "title": "Pszichodiagnosztika",
+          "description": "Intelligencia- és személyiségtesztek, figyelemzavar vizsgálata, klinikai szakvélemény."
+        },
+        {
+          "icon": "Baby",
+          "slug": "szulo-csecsemo-konzultacio",
+          "title": "Szülő-csecsemő konzultáció",
+          "description": "Koragyermekkori regulációs zavarok, alvás-, evés-, sírás-problémák, kötődés támogatása 0–6 éves korban."
+        }
+      ]
+    },
+    "contact": {
+      "phone": "+36 70 622 4194",
+      "phone_subtitle": "H és Cs 9:00–15:00",
+      "email": "info@zugloipszichologiaikozpont.hu",
+      "address": "1142 Budapest, Kassai utca 76/2.",
+      "address_subtitle": "Bejárat a Kassai utca felől",
+      "hours": "H–P: 8:00–20:00",
+      "hours_subtitle": "Szombat: 8:00–15:00",
+      "transport_public": "62, 62A, 69-es villamosok, 5-ös busz (Fűrész utca megálló), 74, 74A troli (Nezsider park).",
+      "transport_car": "A rendelő előtt ingyenesen parkolhat."
+    },
+    "footer": {
+      "intro": "Komplex pszichológiai és pszichiáter szakorvosi járóbeteg ellátás Budapest XIV. kerületében.",
+      "operator_lines": [
+        "Cognishift Kft.",
+        "Székhely: 1095 Budapest, Soroksári út 5. 8/35",
+        "Adószám: 33174769-1-43",
+        "Cégjegyzékszám: 01-09-472907"
+      ],
+      "facebook_url": "",
+      "instagram_url": "https://www.instagram.com/zugloirendelo/",
+      "neak_number": "NEAK szám: 513289"
+    }
+  }
+}
