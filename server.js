@@ -6,6 +6,7 @@ import { randomUUID, randomBytes, createHmac, scryptSync, timingSafeEqual } from
 import { execFile } from "child_process";
 import { createRequire } from "module";
 import multer from "multer";
+import { createSeo } from "./seo.js";
 
 // Load .env
 const require = createRequire(import.meta.url);
@@ -199,10 +200,36 @@ app.get("/api/version", (_req, res) => {
   res.json({ version: process.env.BUILD_VERSION || "dev" });
 });
 
-// --- Serve Vite build output in production ---
+// --- Search engines & AI crawlers (see seo.js) ---
+// Public origins used in canonicals, sitemaps and structured data. Gellérthegyi
+// pages are served under /gellert on this host; until its own domain points at
+// this app they canonicalise here rather than to a site that serves other pages.
+const ZUGLO_ORIGIN = (process.env.ZUGLO_ORIGIN || "https://zugloirendelo.hu").replace(/\/+$/, "");
+const GELLERT_ORIGIN = (process.env.GELLERT_ORIGIN || ZUGLO_ORIGIN).replace(/\/+$/, "");
+const SITE_DEFAULTS_FILE = join(__dirname, "src", "content", "site-defaults.json");
+
 const DIST_DIR = join(__dirname, "dist");
+const seo = createSeo({
+  distDir: DIST_DIR,
+  defaults: JSON.parse(readFileSync(SITE_DEFAULTS_FILE, "utf-8")),
+  readTherapists: () => readJSON(THERAPISTS_FILE),
+  readSiteContent: () => readJSONObject(SITE_CONTENT_FILE),
+  dataFiles: [THERAPISTS_FILE, SITE_CONTENT_FILE],
+  zugloOrigin: ZUGLO_ORIGIN,
+  gellertOrigin: GELLERT_ORIGIN,
+});
+
+app.get("/robots.txt", seo.robots);
+app.get("/sitemap.xml", seo.zugloSitemap);
+app.get("/gellert/sitemap.xml", seo.gellertSitemap);
+app.get("/llms.txt", seo.zugloLlms);
+app.get("/gellert/llms.txt", seo.gellertLlms);
+
+// --- Serve Vite build output in production ---
+// index:false so "/" and "/gellert/" go through the page renderer instead of
+// being answered with the bare SPA shell.
 if (existsSync(DIST_DIR)) {
-  app.use(express.static(DIST_DIR));
+  app.use(express.static(DIST_DIR, { index: false }));
 }
 
 // --- Generic helpers ---
@@ -548,6 +575,7 @@ if (existsSync(DIST_DIR)) {
       );
     }
     if (authConfigured) issueSession(req, res);
+    res.set("X-Robots-Tag", "noindex, nofollow");
     res.sendFile(indexPath);
   };
 
@@ -563,16 +591,15 @@ if (existsSync(DIST_DIR)) {
   app.get("/gellert/admin", serveAdmin(join(DIST_DIR, "gellert", "index.html")));
 }
 
-// ─── SPA fallback ─────────────────────────────────────────────────────────────
+// ─── Unknown API routes ───────────────────────────────────────────────────────
+// Previously fell through to the SPA and answered 200 with HTML.
+app.all("/api/{*path}", (_req, res) => res.status(404).json({ error: "Not found" }));
+
+// ─── Pages ────────────────────────────────────────────────────────────────────
+// Every page is rendered with its own title, canonical, structured data and
+// readable content; unknown URLs get a real 404.
 if (existsSync(DIST_DIR)) {
-  // Gellérthegyi SPA
-  app.get("/gellert/{*path}", (_req, res) => {
-    res.sendFile(join(DIST_DIR, "gellert", "index.html"));
-  });
-  // Zuglói SPA (catch-all)
-  app.get("/{*path}", (_req, res) => {
-    res.sendFile(join(DIST_DIR, "index.html"));
-  });
+  app.get("/{*path}", seo.page);
 }
 
 const PORT = process.env.PORT || 3001;

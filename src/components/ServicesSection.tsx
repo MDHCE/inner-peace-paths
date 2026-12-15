@@ -2,6 +2,7 @@ import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { User, Baby, Heart, Users, Brain, Laptop, Smile, BookOpen, Briefcase, Sparkles, ArrowRight, type LucideIcon } from "lucide-react";
 import { useSiteContent } from "@/context/SiteContent";
+import siteDefaults from "@/content/site-defaults.json";
 
 // Icon name → component map. Add more as needed.
 const iconMap: Record<string, LucideIcon> = {
@@ -19,14 +20,8 @@ const slugify = (s: string): string =>
     .replace(/^-+|-+$/g, "")
     .slice(0, 60);
 
-const defaultTiles = [
-  { icon: "User",   slug: "felnott-egyeni-terapia",      title: "Felnőtt egyéni terápia", description: "Klinikai szakpszichológia, pszichológiai tanácsadás, személyiségvizsgálat, autogén tréning és relaxáció." },
-  { icon: "Smile",  slug: "gyermekterapia",              title: "Gyermekterápia",         description: "Nevelési tanácsadás, iskolaérettség vizsgálata, ADHD diagnosztika, viselkedéses zavarok kezelése." },
-  { icon: "Heart",  slug: "parterapia",                  title: "Párterápia",             description: "Kommunikációs problémák, válságok feldolgozása, kapcsolati minták felismerése és átalakítása." },
-  { icon: "Users",  slug: "csaladterapia",               title: "Családterápia",          description: "Gyermeknevelési problémák, családi kommunikáció, családi rendszerek vizsgálata és támogatása." },
-  { icon: "Brain",  slug: "pszichodiagnosztika",         title: "Pszichodiagnosztika",    description: "Intelligencia- és személyiségtesztek, figyelemzavar vizsgálata, klinikai szakvélemény." },
-  { icon: "Baby",   slug: "szulo-csecsemo-konzultacio",  title: "Szülő-csecsemő konzultáció", description: "Koragyermekkori regulációs zavarok, alvás-, evés-, sírás-problémák, kötődés támogatása 0–6 éves korban." },
-];
+// Shared with the server (seo.js) so crawlers and visitors see the same tiles.
+const defaultTiles = siteDefaults.zuglo.services.tiles;
 
 const container = {
   hidden: {},

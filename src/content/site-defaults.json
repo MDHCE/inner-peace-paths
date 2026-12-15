@@ -1,0 +1,67 @@
+{
+  "zuglo": {
+    "name": "Zuglói Pszichológiai Központ",
+    "description": "Komplex pszichológiai ellátás Budapest XIV. kerületében: felnőtt terápia, gyermekterápia, párterápia, családterápia és pszichodiagnosztika.",
+    "services": {
+      "tiles": [
+        { "icon": "User",  "slug": "felnott-egyeni-terapia",     "title": "Felnőtt egyéni terápia",     "description": "Klinikai szakpszichológia, pszichológiai tanácsadás, személyiségvizsgálat, autogén tréning és relaxáció." },
+        { "icon": "Smile", "slug": "gyermekterapia",             "title": "Gyermekterápia",             "description": "Nevelési tanácsadás, iskolaérettség vizsgálata, ADHD diagnosztika, viselkedéses zavarok kezelése." },
+        { "icon": "Heart", "slug": "parterapia",                 "title": "Párterápia",                 "description": "Kommunikációs problémák, válságok feldolgozása, kapcsolati minták felismerése és átalakítása." },
+        { "icon": "Users", "slug": "csaladterapia",              "title": "Családterápia",              "description": "Gyermeknevelési problémák, családi kommunikáció, családi rendszerek vizsgálata és támogatása." },
+        { "icon": "Brain", "slug": "pszichodiagnosztika",        "title": "Pszichodiagnosztika",        "description": "Intelligencia- és személyiségtesztek, figyelemzavar vizsgálata, klinikai szakvélemény." },
+        { "icon": "Baby",  "slug": "szulo-csecsemo-konzultacio", "title": "Szülő-csecsemő konzultáció", "description": "Koragyermekkori regulációs zavarok, alvás-, evés-, sírás-problémák, kötődés támogatása 0–6 éves korban." }
+      ]
+    },
+    "contact": {
+      "phone": "06 30 414 0029",
+      "phone_subtitle": "H és Cs 9:00–15:00",
+      "email": "info@zugloipszichologiaikozpont.hu",
+      "address": "1142 Budapest, Kassai utca 76/2.",
+      "address_subtitle": "Bejárat a Kassai utca felől",
+      "hours": "H–P: 8:00–20:00",
+      "hours_subtitle": "Szombat: 8:00–15:00",
+      "transport_public": "62, 62A, 69-es villamosok, 5-ös busz (Fűrész utca megálló), 74, 74A troli (Nezsider park).",
+      "transport_car": "A rendelő előtt ingyenesen parkolhat."
+    },
+    "footer": {
+      "intro": "Komplex pszichológiai és pszichiáter szakorvosi járóbeteg ellátás Budapest XIV. kerületében.",
+      "operator_lines": [
+        "M10 Kft.",
+        "1118 Budapest, Ménesi út 10. 1. em. 2.",
+        "Adószám: 26511995-2-43",
+        "Cégjegyzékszám: 01-09-329532"
+      ],
+      "facebook_url": "",
+      "instagram_url": "https://www.instagram.com/zugloirendelo/",
+      "neak_number": "NEAK szám: 513289"
+    }
+  },
+  "gellert": {
+    "name": "Gellérthegyi Pszichológiai Rendelő",
+    "description": "Egyéni- és párterápia, pszichológiai konzultáció szakmai színvonalon. Csendes, zöld környezet a Gellért-hegy lábánál.",
+    "foundingDate": "2018",
+    "services": [
+      "Egyéni pszichoterápia",
+      "Párterápia",
+      "Családterápia",
+      "Katatím imaginatív terápia",
+      "Autogén tréning",
+      "Pszichodiagnosztika"
+    ],
+    "contact": {
+      "phone": "+36 30 414 00 29",
+      "phone_subtitle": "Bejelentkezés: H és Cs 9:00–15:00",
+      "email": "andrea@andreamartonicz.com",
+      "address": "1118 Budapest, Ménesi út 10.",
+      "address_subtitle": "1. em., 2. kapucsengő (Martonicz)",
+      "hours": "H–Sz: 9:00–21:00",
+      "transport_public": "61-es villamos (Budaörsi út), 27-es busz (Ménesi út megálló), 7-es és 107-es busz."
+    },
+    "geo": { "latitude": 47.4731, "longitude": 19.0457 },
+    "openingHours": { "days": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"], "opens": "09:00", "closes": "21:00" },
+    "sameAs": [
+      "https://www.facebook.com/gellerthegyirendelo/",
+      "https://www.instagram.com/gellerthegyirendelo/"
+    ]
+  }
+}

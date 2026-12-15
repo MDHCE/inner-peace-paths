@@ -65,6 +65,50 @@ cannot leave an unparseable JSON file behind.
 To pull production content back into git: copy the files out of the volume into
 `data/` and commit.
 
+## Search engines and AI assistants
+
+The sites are React apps, so on their own every URL would return the same
+empty `<div id="root"></div>` — which is all that AI crawlers (GPTBot,
+ClaudeBot, PerplexityBot) see, since they don't run JavaScript. `seo.js` fixes
+this on the server: for every page it writes the page's own title,
+description, canonical, Open Graph tags, schema.org structured data and a plain
+HTML version of its content into the HTML. React replaces that HTML on load,
+so visitors see the normal app.
+
+Content is read from the live data on every request, so an admin edit is
+visible to crawlers immediately. The server also generates, from the same data:
+
+| URL | |
+|-----|-|
+| `/robots.txt` | allows all crawlers, blocks the admin, lists both sitemaps |
+| `/sitemap.xml`, `/gellert/sitemap.xml` | every service and colleague page |
+| `/llms.txt`, `/gellert/llms.txt` | Markdown summary for language models ([llmstxt.org](https://llmstxt.org)) |
+
+Unknown URLs, colleagues and services return a real `404` with `noindex`.
+
+**Domains.** Canonical URLs and structured data use these origins:
+
+| Variable | Default | |
+|----------|---------|-|
+| `ZUGLO_ORIGIN` | `https://zugloirendelo.hu` | the Zugló site's public address |
+| `GELLERT_ORIGIN` | same as `ZUGLO_ORIGIN` | the Gellérthegyi site's public address |
+
+The Gellérthegyi pages are served at `/gellert/` on this host, so by default
+they canonicalise there. Only set `GELLERT_ORIGIN` to
+`https://www.gellerthegyirendelo.hu` once that domain actually serves this app —
+pointing canonicals at a site that serves different pages tells search engines
+these pages are duplicates of those.
+
+**Shared facts.** Default contact details, footer links and service tiles live
+in `src/content/site-defaults.json`, read by both the React components and the
+server, so the page and its structured data cannot drift apart. Admin-edited
+content overrides them in both places.
+
+**Checking.** `bash scripts/aeo-check.sh https://zugloirendelo.hu` fetches
+every sitemap URL as GPTBot does and checks each has its own title, a
+self-referencing canonical, structured data and readable text, plus the 404s
+and the known data errors. Run it against the live site after a deploy.
+
 ## Development
 
 ```bash

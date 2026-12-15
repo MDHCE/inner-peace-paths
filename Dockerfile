@@ -32,6 +32,8 @@ RUN npm ci --omit=dev && npm cache clean --force
 # Bundled artifacts
 COPY --from=builder /app/dist ./dist
 COPY --from=builder /app/server.js ./server.js
+COPY --from=builder /app/seo.js ./seo.js
+COPY --from=builder /app/src/content/site-defaults.json ./src/content/site-defaults.json
 COPY --from=builder /app/data ./data-seed
 
 # Mount point for the content volume (seeded from ./data-seed when empty)

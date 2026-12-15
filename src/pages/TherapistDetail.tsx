@@ -7,9 +7,9 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { useSite } from "@/context/SiteContext";
 
-const SITE_URLS: Record<string, string> = {
-  zuglo: "https://zugloipszichologiaikozpont.hu",
-  gellert: "https://www.gellerthegyirendelo.hu",
+const SITE_NAMES: Record<string, string> = {
+  zuglo: "Zuglói Pszichológiai Központ",
+  gellert: "Gellérthegyi Pszichológiai Rendelő",
 };
 
 interface Therapist {
@@ -28,7 +28,6 @@ interface Therapist {
 const TherapistDetail = () => {
   const { slug } = useParams<{ slug: string }>();
   const { apiBase, therapistRoute, key } = useSite();
-  const SITE_URL = SITE_URLS[key];
   const [therapist, setTherapist] = useState<Therapist | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -75,43 +74,15 @@ const TherapistDetail = () => {
     );
   }
 
-  const pageTitle = `${therapist.name} – ${therapist.title} | Zuglói Pszichológiai Központ`;
-  const pageDescription = therapist.description
-    ? therapist.description.slice(0, 155).trimEnd() + "…"
-    : `${therapist.name} – ${therapist.title}. Zuglói Pszichológiai Központ, Budapest XIV. kerület.`;
-  const canonicalUrl = `${SITE_URL}${therapistRoute}/${therapist.slug}`;
-
-  const personSchema = {
-    "@context": "https://schema.org",
-    "@type": "Person",
-    name: therapist.name,
-    jobTitle: therapist.title,
-    url: canonicalUrl,
-    ...(therapist.image ? { image: therapist.image.startsWith("http") ? therapist.image : `${SITE_URL}${therapist.image}` } : {}),
-    ...(therapist.email ? { email: `mailto:${therapist.email}` } : {}),
-    ...(therapist.phone ? { telephone: therapist.phone } : {}),
-    worksFor: {
-      "@type": "MedicalBusiness",
-      name: "Zuglói Pszichológiai Központ",
-      url: SITE_URL,
-    },
-    knowsAbout: therapist.specialties ? therapist.specialties.split(",").map((s) => s.trim()) : [],
-  };
+  // Only the title is managed here, for in-app navigation. Description,
+  // canonical, Open Graph and structured data are written by the server
+  // (seo.js) so crawlers that don't run JavaScript see them too.
+  const pageTitle = `${therapist.name.trim()} – ${therapist.title} | ${SITE_NAMES[key]}`;
 
   return (
     <>
       <Helmet>
         <title>{pageTitle}</title>
-        <meta name="description" content={pageDescription} />
-        <link rel="canonical" href={canonicalUrl} />
-        <meta property="og:title" content={pageTitle} />
-        <meta property="og:description" content={pageDescription} />
-        <meta property="og:url" content={canonicalUrl} />
-        <meta property="og:type" content="profile" />
-        {therapist.image && therapist.image.startsWith("http") && (
-          <meta property="og:image" content={therapist.image} />
-        )}
-        <script type="application/ld+json">{JSON.stringify(personSchema)}</script>
       </Helmet>
       <Navbar />
 

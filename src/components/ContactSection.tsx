@@ -1,23 +1,28 @@
 import { motion } from "framer-motion";
 import { Phone, Mail, MapPin, Clock } from "lucide-react";
 import { useSiteContent } from "@/context/SiteContent";
+import siteDefaults from "@/content/site-defaults.json";
+
+// Factual defaults are shared with the server (seo.js), which writes them into
+// the page HTML and structured data; keep them in site-defaults.json.
+const D = siteDefaults.zuglo.contact;
 
 const ContactSection = () => {
   const { contact } = useSiteContent();
   const kicker = contact?.kicker ?? "Kapcsolat";
   const heading = contact?.heading ?? "Vegye fel velünk a kapcsolatot";
   const subtitle = contact?.subtitle ?? "Forduljon hozzánk bizalommal. Előzetes bejelentkezés szükséges.";
-  const phone = contact?.phone ?? "06 30 414 0029";
-  const phoneSub = contact?.phone_subtitle ?? "H és Cs 9:00–15:00";
-  const email = contact?.email ?? "info@zugloipszichologiaikozpont.hu";
-  const address = contact?.address ?? "1142 Budapest, Kassai utca 76/2.";
-  const addressSub = contact?.address_subtitle ?? "Bejárat a Kassai utca felől";
-  const hours = contact?.hours ?? "H–P: 8:00–20:00";
-  const hoursSub = contact?.hours_subtitle ?? "Szombat: 8:00–15:00";
+  const phone = contact?.phone ?? D.phone;
+  const phoneSub = contact?.phone_subtitle ?? D.phone_subtitle;
+  const email = contact?.email ?? D.email;
+  const address = contact?.address ?? D.address;
+  const addressSub = contact?.address_subtitle ?? D.address_subtitle;
+  const hours = contact?.hours ?? D.hours;
+  const hoursSub = contact?.hours_subtitle ?? D.hours_subtitle;
   const transportPublicLabel = contact?.transport_public_label ?? "Tömegközlekedéssel";
-  const transportPublic = contact?.transport_public ?? "62, 62A, 69-es villamosok, 5-ös busz (Fűrész utca megálló), 74, 74A troli (Nezsider park).";
+  const transportPublic = contact?.transport_public ?? D.transport_public;
   const transportCarLabel = contact?.transport_car_label ?? "Autóval";
-  const transportCar = contact?.transport_car ?? "A rendelő előtt ingyenesen parkolhat.";
+  const transportCar = contact?.transport_car ?? D.transport_car;
 
   const telHref = phone ? `tel:${phone.replace(/[^+\d]/g, "")}` : undefined;
 
