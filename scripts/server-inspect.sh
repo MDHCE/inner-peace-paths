@@ -23,7 +23,7 @@ if ! command -v docker >/dev/null 2>&1; then
   echo "docker not found — is the app run another way? (systemd / pm2 / bare node)"
   echo
   echo "systemd units mentioning node:"
-  systemctl list-units --type=service --no-pager 2>/dev/null | grep -iE 'node|rendelo|zuglo|gellert' || echo "  none"
+  systemctl list-units --type=service --no-pager 2>/dev/null | grep -iE 'node|rendelo|zuglo' || echo "  none"
   echo "pm2:"; command -v pm2 >/dev/null && pm2 list || echo "  not installed"
   echo "listening ports:"; ss -tlnp 2>/dev/null | grep -E ':(3001|80|443)' || echo "  none seen"
   exit 0
@@ -32,7 +32,7 @@ fi
 docker ps --format '{{.ID}}  {{.Image}}  {{.Names}}  {{.Status}}  {{.Ports}}'
 
 CID=$(docker ps -q --filter "publish=3001" | head -1)
-[ -z "$CID" ] && CID=$(docker ps --format '{{.ID}} {{.Image}}' | grep -iE 'rendelo|inner-peace|zuglo|gellert' | awk '{print $1}' | head -1)
+[ -z "$CID" ] && CID=$(docker ps --format '{{.ID}} {{.Image}}' | grep -iE 'rendelo|inner-peace|zuglo' | awk '{print $1}' | head -1)
 [ -z "$CID" ] && CID=$(docker ps -q | head -1)
 
 if [ -z "$CID" ]; then
@@ -74,7 +74,7 @@ echo "  (200 = wide open, 401 = protected)"
 echo
 echo "--- backing up live content to $BACKUP ---"
 mkdir -p "$BACKUP"
-for f in therapists.json site-content.json social-posts.json gellert-social-posts.json; do
+for f in therapists.json site-content.json social-posts.json; do
   if docker cp "$CID:/app/data/$f" "$BACKUP/$f" 2>/dev/null; then
     echo "  saved $f ($(wc -c < "$BACKUP/$f") bytes)"
   else

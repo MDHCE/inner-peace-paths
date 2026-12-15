@@ -7,10 +7,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { useSite } from "@/context/SiteContext";
 
-const SITE_NAMES: Record<string, string> = {
-  zuglo: "Zuglói Pszichológiai Központ",
-  gellert: "Gellérthegyi Pszichológiai Rendelő",
-};
+const SITE_NAME = "Zuglói Pszichológiai Központ";
 
 interface Therapist {
   slug: string;
@@ -27,7 +24,7 @@ interface Therapist {
 
 const TherapistDetail = () => {
   const { slug } = useParams<{ slug: string }>();
-  const { apiBase, therapistRoute, key } = useSite();
+  const { apiBase } = useSite();
   const [therapist, setTherapist] = useState<Therapist | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -63,7 +60,7 @@ const TherapistDetail = () => {
         >
           <p className="text-muted-foreground text-lg">Szakember nem található.</p>
           <Link
-            to={`${therapistRoute === "/szakemberek" ? "/" : "/gellert/"}#szakembereink`}
+            to="/#szakembereink"
             className="text-primary hover:underline inline-flex items-center gap-2"
           >
             <ArrowLeft size={16} />
@@ -77,7 +74,7 @@ const TherapistDetail = () => {
   // Only the title is managed here, for in-app navigation. Description,
   // canonical, Open Graph and structured data are written by the server
   // (seo.js) so crawlers that don't run JavaScript see them too.
-  const pageTitle = `${therapist.name.trim()} – ${therapist.title} | ${SITE_NAMES[key]}`;
+  const pageTitle = `${therapist.name.trim()} – ${therapist.title} | ${SITE_NAME}`;
 
   return (
     <>

@@ -1,19 +1,20 @@
-# Zuglói Pszichológiai Központ & Gellérthegyi Rendelő
+# Zuglói Pszichológiai Központ
 
-One React/Vite app serving two clinic sites from a shared Express API:
+The website of the Zuglói Pszichológiai Központ (zugloirendelo.hu): a
+React/Vite app served by an Express API.
 
-| Site | Path | API prefix |
-|------|------|------------|
-| Zuglói Pszichológiai Központ | `/` | `/api` |
-| Gellérthegyi Rendelő | `/gellert/` | `/api/gellert` |
+Colleagues live in `data/therapists.json`. An entry is shown on the site when
+its `sites` array contains `"zuglo"` — the admin's site checkbox.
 
-Colleagues live in a single `data/therapists.json`; the `sites` array on each
-entry (`"zuglo"`, `"gellert"`) decides which site shows them.
+The site used to also serve the Gellérthegyi Rendelő under `/gellert/`. That
+site has moved to a separate operator and nothing here depends on it any more;
+old `/gellert/` URLs answer `410 Gone`. See *Removing the Gellérthegyi data*
+below for clearing its remaining content from a live volume.
 
 ## Admin
 
-The content editor is at `/admin` (Zugló) and `/gellert/admin` (Gellérthegyi).
-Both are password-protected, as is every `/api/admin/*` endpoint.
+The content editor is at `/admin`. It is password-protected, as is every
+`/api/admin/*` endpoint.
 
 ### Setting the password
 
@@ -80,24 +81,14 @@ visible to crawlers immediately. The server also generates, from the same data:
 
 | URL | |
 |-----|-|
-| `/robots.txt` | allows all crawlers, blocks the admin, lists both sitemaps |
-| `/sitemap.xml`, `/gellert/sitemap.xml` | every service and colleague page |
-| `/llms.txt`, `/gellert/llms.txt` | Markdown summary for language models ([llmstxt.org](https://llmstxt.org)) |
+| `/robots.txt` | allows all crawlers, blocks the admin, lists the sitemap |
+| `/sitemap.xml` | every service and colleague page |
+| `/llms.txt` | Markdown summary for language models ([llmstxt.org](https://llmstxt.org)) |
 
 Unknown URLs, colleagues and services return a real `404` with `noindex`.
 
-**Domains.** Canonical URLs and structured data use these origins:
-
-| Variable | Default | |
-|----------|---------|-|
-| `ZUGLO_ORIGIN` | `https://zugloirendelo.hu` | the Zugló site's public address |
-| `GELLERT_ORIGIN` | same as `ZUGLO_ORIGIN` | the Gellérthegyi site's public address |
-
-The Gellérthegyi pages are served at `/gellert/` on this host, so by default
-they canonicalise there. Only set `GELLERT_ORIGIN` to
-`https://www.gellerthegyirendelo.hu` once that domain actually serves this app —
-pointing canonicals at a site that serves different pages tells search engines
-these pages are duplicates of those.
+**Domain.** Canonical URLs and structured data use `ZUGLO_ORIGIN`, default
+`https://zugloirendelo.hu`.
 
 **Shared facts.** Default contact details, footer links and service tiles live
 in `src/content/site-defaults.json`, read by both the React components and the
@@ -109,12 +100,31 @@ every sitemap URL as GPTBot does and checks each has its own title, a
 self-referencing canonical, structured data and readable text, plus the 404s
 and the known data errors. Run it against the live site after a deploy.
 
+## Removing the Gellérthegyi data
+
+The code no longer serves the Gellérthegyi Rendelő, but a live content volume
+still holds its colleagues, social-post proposals and uploaded photos.
+`scripts/remove-gellert-data.mjs` exports all of it to a handover folder for
+the new operator, then removes it. Colleagues who were on both sites keep their
+Zugló profile. It is a dry run unless given `--apply`.
+
+```bash
+cd /opt/industreal/inner-peace-paths
+# dry run: lists what would be exported and removed
+docker run --rm -u node -v industreal_inner_peace_data:/data -v "$PWD":/w -w /w \
+  node:20-alpine node scripts/remove-gellert-data.mjs /data --out /w/gellert-handover
+# then the same command with --apply
+```
+
+`-u node` keeps the files writable by the app. The original `therapists.json`
+is kept beside it in the volume. The site picks the change up on the next
+request.
+
 ## Development
 
 ```bash
 npm install
-npm run dev          # Zugló site (Vite dev server)
-npm run dev:gellert  # Gellérthegyi site
+npm run dev          # Vite dev server
 npm run server       # Express API + built SPA on :3001
 npm run build
 npm test

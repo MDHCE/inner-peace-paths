@@ -71,14 +71,14 @@ const listFromText = (s) =>
     .map((x) => x.trim())
     .filter(Boolean);
 
-export function createSeo({ distDir, defaults, readTherapists, readSiteContent, dataFiles, zugloOrigin, gellertOrigin }) {
-  const templates = {};
-  const template = (site) => {
-    if (!templates[site]) {
-      const file = site === "gellert" ? join(distDir, "gellert", "index.html") : join(distDir, "index.html");
-      templates[site] = existsSync(file) ? readFileSync(file, "utf-8") : null;
+export function createSeo({ distDir, defaults, readTherapists, readSiteContent, dataFiles, zugloOrigin }) {
+  let cachedTemplate;
+  const template = () => {
+    if (cachedTemplate === undefined) {
+      const file = join(distDir, "index.html");
+      cachedTemplate = existsSync(file) ? readFileSync(file, "utf-8") : null;
     }
-    return templates[site];
+    return cachedTemplate;
   };
 
   const lastModified = () => {
@@ -87,7 +87,7 @@ export function createSeo({ distDir, defaults, readTherapists, readSiteContent, 
     return new Date(latest || Date.now()).toISOString().slice(0, 10);
   };
 
-  // ── Site models ────────────────────────────────────────────────────────────
+  // ── Site model ─────────────────────────────────────────────────────────────
   // Everything a page needs, resolved the same way the client resolves it:
   // admin-edited site content first, shared defaults second.
 
@@ -103,9 +103,7 @@ export function createSeo({ distDir, defaults, readTherapists, readSiteContent, 
     const therapists = readTherapists().filter((t) => (t.sites || []).includes("zuglo"));
     const about = sc.about?.paragraphs?.filter(Boolean) || [];
     return {
-      key: "zuglo",
       origin: zugloOrigin,
-      base: "",
       name: d.name,
       description: d.description,
       lead: sc.hero?.subtitle || d.description,
@@ -113,7 +111,6 @@ export function createSeo({ distDir, defaults, readTherapists, readSiteContent, 
       contact,
       footer,
       tiles,
-      services: tiles.map((t) => t.title),
       therapists,
       about,
       // The footer is what a visitor sees, so the schema's profile links are
@@ -122,33 +119,9 @@ export function createSeo({ distDir, defaults, readTherapists, readSiteContent, 
     };
   };
 
-  const gellert = () => {
-    const d = defaults.gellert;
-    const therapists = readTherapists().filter((t) => (t.sites || []).includes("gellert"));
-    return {
-      key: "gellert",
-      origin: gellertOrigin,
-      base: "/gellert",
-      name: d.name,
-      description: d.description,
-      lead: d.description,
-      image: `${gellertOrigin}/og/gellert.png`,
-      contact: d.contact,
-      footer: null,
-      tiles: [],
-      services: d.services,
-      therapists,
-      about: [],
-      sameAs: d.sameAs,
-      foundingDate: d.foundingDate,
-      geo: d.geo,
-      openingHours: d.openingHours,
-    };
-  };
-
-  const homeUrl = (s) => `${s.origin}${s.base}/`;
-  const therapistUrl = (s, t) => `${s.origin}${s.base}/szakemberek/${t.slug}`;
-  const serviceUrl = (s, t) => `${s.origin}${s.base}/szolgaltatasok/${t.slug}`;
+  const homeUrl = (s) => `${s.origin}/`;
+  const therapistUrl = (s, t) => `${s.origin}/szakemberek/${t.slug}`;
+  const serviceUrl = (s, t) => `${s.origin}/szolgaltatasok/${t.slug}`;
   const clinicId = (s) => `${homeUrl(s)}#clinic`;
 
   // ── Structured data ────────────────────────────────────────────────────────
@@ -163,25 +136,13 @@ export function createSeo({ distDir, defaults, readTherapists, readSiteContent, 
       image: s.image,
       address: postalAddress(s.contact.address),
       areaServed: { "@type": "City", name: "Budapest" },
-      availableService: s.tiles.length
-        ? s.tiles.map((t) => ({ "@type": "MedicalTherapy", name: t.title, url: serviceUrl(s, t) }))
-        : s.services.map((name) => ({ "@type": "MedicalTherapy", name })),
+      availableService: s.tiles.map((t) => ({ "@type": "MedicalTherapy", name: t.title, url: serviceUrl(s, t) })),
       employee: s.therapists.map((t) => ({ "@type": "Person", name: t.name.trim(), jobTitle: t.title, url: therapistUrl(s, t) })),
     };
     const phone = intlPhone(s.contact.phone);
     if (phone) node.telephone = phone;
     if (s.contact.email) node.email = s.contact.email;
     if (s.sameAs.length) node.sameAs = s.sameAs;
-    if (s.foundingDate) node.foundingDate = s.foundingDate;
-    if (s.geo) node.geo = { "@type": "GeoCoordinates", ...s.geo };
-    if (s.openingHours) {
-      node.openingHoursSpecification = {
-        "@type": "OpeningHoursSpecification",
-        dayOfWeek: s.openingHours.days,
-        opens: s.openingHours.opens,
-        closes: s.openingHours.closes,
-      };
-    }
     return node;
   };
 
@@ -216,7 +177,7 @@ export function createSeo({ distDir, defaults, readTherapists, readSiteContent, 
   // ── Page bodies (plain, semantic HTML; React replaces it on load) ──────────
 
   const nav = (s) =>
-    `<header><p><a href="${s.base}/">${esc(s.name)}</a></p></header>`;
+    `<header><p><a href="/">${esc(s.name)}</a></p></header>`;
 
   const contactBlock = (s) => {
     const c = s.contact;
@@ -232,7 +193,6 @@ export function createSeo({ distDir, defaults, readTherapists, readSiteContent, 
   };
 
   const footerBlock = (s) => {
-    if (!s.footer) return "";
     const f = s.footer;
     const lines = (f.operator_lines || []).map((l) => `<p>${esc(l)}</p>`).join("");
     return `<footer><p>${esc(f.intro || "")}</p><h2>Üzemeltető</h2>${lines}${f.neak_number ? `<p>${esc(f.neak_number)}</p>` : ""}</footer>`;
@@ -241,24 +201,20 @@ export function createSeo({ distDir, defaults, readTherapists, readSiteContent, 
   const therapistList = (s) =>
     s.therapists.length
       ? `<section id="szakembereink"><h2>Szakembereink</h2><ul>${s.therapists
-          .map((t) => `<li><a href="${s.base}/szakemberek/${esc(t.slug)}">${esc(t.name.trim())}</a> – ${esc(t.title)}</li>`)
+          .map((t) => `<li><a href="/szakemberek/${esc(t.slug)}">${esc(t.name.trim())}</a> – ${esc(t.title)}</li>`)
           .join("")}</ul></section>`
       : "";
 
   const serviceList = (s) =>
-    s.tiles.length
-      ? `<section id="szolgaltatasok"><h2>Szolgáltatásaink</h2><ul>${s.tiles
-          .map((t) => `<li><a href="${s.base}/szolgaltatasok/${esc(t.slug)}">${esc(t.title)}</a>${t.description ? ` – ${esc(t.description)}` : ""}</li>`)
-          .join("")}</ul></section>`
-      : `<section id="szolgaltatasok"><h2>Szolgáltatásaink</h2><ul>${s.services.map((n) => `<li>${esc(n)}</li>`).join("")}</ul></section>`;
+    `<section id="szolgaltatasok"><h2>Szolgáltatásaink</h2><ul>${s.tiles
+      .map((t) => `<li><a href="/szolgaltatasok/${esc(t.slug)}">${esc(t.title)}</a>${t.description ? ` – ${esc(t.description)}` : ""}</li>`)
+      .join("")}</ul></section>`;
 
   // ── Page builders ──────────────────────────────────────────────────────────
 
   const homePage = (s) => ({
     status: 200,
-    title: s.key === "zuglo"
-      ? "Zuglói Pszichológiai Központ | Pszichoterápia Budapest XIV. kerület"
-      : "Gellérthegyi Pszichológiai Rendelő | Pszichoterápia Budapest XI. kerület",
+    title: "Zuglói Pszichológiai Központ | Pszichoterápia Budapest XIV. kerület",
     description: clip(s.description),
     canonical: homeUrl(s),
     ogType: "website",
@@ -302,7 +258,7 @@ export function createSeo({ distDir, defaults, readTherapists, readSiteContent, 
           ? `<h2>Elérhetőség</h2>${t.email ? `<p>E-mail: ${esc(t.email)}</p>` : ""}${t.phone ? `<p>Telefon: ${esc(t.phone)}</p>` : ""}`
           : "") +
         `<p>Rendelő: ${esc(s.name)}, ${esc(s.contact.address)}</p>` +
-        `</article><p><a href="${s.base}/#szakembereink">Vissza a szakemberekhez</a></p></main>` +
+        `</article><p><a href="/#szakembereink">Vissza a szakemberekhez</a></p></main>` +
         footerBlock(s),
     };
   };
@@ -339,7 +295,7 @@ export function createSeo({ distDir, defaults, readTherapists, readSiteContent, 
         `</article>` +
         (others.length
           ? `<section><h2>További szolgáltatásaink</h2><ul>${others
-              .map((o) => `<li><a href="${s.base}/szolgaltatasok/${esc(o.slug)}">${esc(o.title)}</a></li>`)
+              .map((o) => `<li><a href="/szolgaltatasok/${esc(o.slug)}">${esc(o.title)}</a></li>`)
               .join("")}</ul></section>`
           : "") +
         contactBlock(s) +
@@ -354,13 +310,13 @@ export function createSeo({ distDir, defaults, readTherapists, readSiteContent, 
     description: "A keresett oldal nem található.",
     canonical: null,
     noindex: true,
-    body: nav(s) + `<main><h1>Az oldal nem található</h1><p><a href="${s.base}/">Vissza a főoldalra</a></p></main>`,
+    body: nav(s) + `<main><h1>Az oldal nem található</h1><p><a href="/">Vissza a főoldalra</a></p></main>`,
   });
 
   // ── Rendering ──────────────────────────────────────────────────────────────
 
   const render = (s, page) => {
-    const tpl = template(s.key);
+    const tpl = template();
     if (!tpl) return null;
     const head = [
       `<meta name="description" content="${esc(page.description)}">`,
@@ -412,11 +368,14 @@ export function createSeo({ distDir, defaults, readTherapists, readSiteContent, 
 
   // GET handler for every non-API, non-asset page URL.
   const page = (req, res, next) => {
-    if (req.path === "/gellert") return res.redirect(301, "/gellert/");
-    const isGellert = req.path.startsWith("/gellert/");
-    const s = isGellert ? gellert() : zuglo();
-    const sub = isGellert ? req.path.slice("/gellert".length) : req.path;
-    if (!send(res, s, resolve(s, sub))) next();
+    const s = zuglo();
+    // The Gellérthegyi site used to be served under /gellert and has moved to
+    // a separate operator. 410 tells search engines the pages are gone for
+    // good, so they drop them rather than retrying as they do with a 404.
+    if (req.path === "/gellert" || req.path.startsWith("/gellert/")) {
+      return send(res, s, { ...notFoundPage(s), status: 410 }) || next();
+    }
+    if (!send(res, s, resolve(s, req.path))) next();
   };
 
   // ── robots.txt, sitemap.xml, llms.txt ──────────────────────────────────────
@@ -427,11 +386,9 @@ export function createSeo({ distDir, defaults, readTherapists, readSiteContent, 
         "User-agent: *",
         "Allow: /",
         "Disallow: /admin",
-        "Disallow: /gellert/admin",
         "Disallow: /api/admin/",
         "",
         `Sitemap: ${zugloOrigin}/sitemap.xml`,
-        `Sitemap: ${gellertOrigin}/gellert/sitemap.xml`,
         "",
       ].join("\n"),
     );
@@ -468,9 +425,7 @@ export function createSeo({ distDir, defaults, readTherapists, readSiteContent, 
       "",
       "## Szolgáltatások",
       "",
-      ...(s.tiles.length
-        ? s.tiles.map((t) => `- [${t.title}](${serviceUrl(s, t)})${t.description ? `: ${t.description}` : ""}`)
-        : s.services.map((n) => `- ${n}`)),
+      ...s.tiles.map((t) => `- [${t.title}](${serviceUrl(s, t)})${t.description ? `: ${t.description}` : ""}`),
       "",
       "## Szakemberek",
       "",
@@ -483,9 +438,7 @@ export function createSeo({ distDir, defaults, readTherapists, readSiteContent, 
   return {
     page,
     robots,
-    zugloSitemap: (req, res) => sitemap(zuglo())(req, res),
-    gellertSitemap: (req, res) => sitemap(gellert())(req, res),
-    zugloLlms: (req, res) => llms(zuglo())(req, res),
-    gellertLlms: (req, res) => llms(gellert())(req, res),
+    sitemap: (req, res) => sitemap(zuglo())(req, res),
+    llms: (req, res) => llms(zuglo())(req, res),
   };
 }

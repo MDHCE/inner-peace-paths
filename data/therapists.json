@@ -12,8 +12,7 @@
     "hours": "online terápia",
     "audience": "adult",
     "sites": [
-      "zuglo",
-      "gellert"
+      "zuglo"
     ]
   },
   {
@@ -254,86 +253,6 @@
     "audience": "child",
     "sites": [
       "zuglo"
-    ]
-  },
-  {
-    "slug": "szabo-judit",
-    "name": "Szabó Judit",
-    "title": "Klinikai szakpszichológus, pszichoterapeuta",
-    "image": "https://www.gellerthegyirendelo.hu/wp-content/uploads/2019/07/MartoniczAndi-7-792x1024.jpg",
-    "description": "1984 óta pszichológusként dolgozom, integrált szemlélettel, a személyiség fejlődési potenciáljának kibontakoztatását helyezve előtérbe. Érdeklődési területeim: természettudományok, társadalomtudományok, művészetek, filozófia és kulturális antropológia.",
-    "specialties": "Szorongásoldás, feltáró pszichoterápia, pszichoszomatikus tünetek, autogén tréning",
-    "education": "Pszichológus – ELTE BTK;Klinikai pszichológus – Orvostovábbképző Intézet;Pszichoterapeuta – Orvostovábbképző Egyetem;Autogén tréning, csoportpszichoterápia, ericksonos hipnoterápia, pszichoanalitikus pszichoterápia, pszichodráma, szervezetfejlesztés, coaching",
-    "email": "lajtorjas.szabo.judit@gmail.com",
-    "phone": "+36 30 414 00 29",
-    "hours": "Egyéni megbeszélés szerint",
-    "audience": "adult",
-    "sites": [
-      "gellert"
-    ]
-  },
-  {
-    "slug": "markos-eva",
-    "name": "Márkos Éva",
-    "title": "Felnőtt klinikai szakpszichológus",
-    "image": "https://www.gellerthegyirendelo.hu/wp-content/uploads/2025/09/Markos-Eva-foto-honlapra-846x1024.jpg",
-    "description": "Felnőtt klinikai szakpszichológusként felnőtt páciensek egyéni terápiájával és pszichodiagnosztikával foglalkozom.",
-    "specialties": "Egyéni terápia, pszichodiagnosztika, felnőtt klinikai pszichológia",
-    "education": "",
-    "email": "",
-    "phone": "+36 30 414 00 29",
-    "hours": "Egyéni megbeszélés szerint",
-    "audience": "adult",
-    "sites": [
-      "gellert"
-    ]
-  },
-  {
-    "slug": "havasi-kriszta",
-    "name": "Havasi Kriszta",
-    "title": "Tanácsadó szakpszichológus-jelölt, képzésben lévő pár- és családterapeuta",
-    "image": "https://www.gellerthegyirendelo.hu/wp-content/uploads/2024/03/havasi_kriszta_gellerthegyirendelo.hu_.png",
-    "description": "Több mint egy évtizedes HR-tapasztalatomat hozom a terápiás munkába. Megközelítésem integrálja a relaxációt, a mindfulnesst, a kognitív-viselkedésterápiás technikákat, a coachingot és a sématerápiás elemeket.",
-    "specialties": "Karrier- és munkahelyi nehézségek, stresszkezelés, kapcsolati problémák, önismeret, kiégés, reziliencia",
-    "education": "Tanácsadó szakpszichológus képzés – Eötvös József Katolikus Egyetem;Sémakonzulens képzés – Magyar Sématerápiás Egyesület;Pár- és családterapeuta képzés – Magyar Családterápiás Egyesület;Coach képesítés – Legacy Kft.;Pszichodráma asszisztens – Magyar Pszichodráma Egyesület;Pszichológus (munka- és szervezetpszichológia) – Eötvös József KE és BME",
-    "email": "hello@havasikriszta.hu",
-    "phone": "+36 30 414 00 29",
-    "hours": "Egyéni megbeszélés szerint",
-    "audience": "adult",
-    "sites": [
-      "gellert"
-    ]
-  },
-  {
-    "slug": "krausz-ivett",
-    "name": "Krausz Ivett",
-    "title": "Tanácsadó szakpszichológus, autogén tréning gyakorlatvezető",
-    "image": "https://www.gellerthegyirendelo.hu/wp-content/uploads/2022/10/IMG_1235-1024x1536.jpg",
-    "description": "Tanácsadó szakpszichológusként és autogén tréning gyakorlatvezetőként segítem klienseimet a stresszkezelésben, önismeretben és személyes fejlődésben.",
-    "specialties": "Tanácsadás, autogén tréning, stresszkezelés, önismeret",
-    "education": "",
-    "email": "",
-    "phone": "+36 30 414 00 29",
-    "hours": "Egyéni megbeszélés szerint",
-    "audience": "adult",
-    "sites": [
-      "gellert"
-    ]
-  },
-  {
-    "slug": "szili-nora",
-    "name": "Szili Nóra",
-    "title": "Okleveles pszichológus, integratív terapeuta-jelölt",
-    "image": "https://www.gellerthegyirendelo.hu/wp-content/uploads/2024/03/szili_nora_gellerthegyirendelo.hu_.png",
-    "description": "Személyközpontú szemléletben dolgozom, bizalomteli légkört teremtve, hogy klienseim szabadon feltárják belső erőforrásaikat. Munkahelyi és karrierkihívások, kapcsolati nehézségek, önbizalom és reziliencia fejlesztése területén nyújtok segítséget.",
-    "specialties": "Életvezetési tanácsadás, katatím imaginatív terápia, kapcsolati problémák, stresszkezelés, karriertanácsadás",
-    "education": "Okleveles pszichológus – Pécsi Tudományegyetem, BME;Integratív terapeuta képzés – Magyar Komplex Pszichoterápiás Egyesület;Katatím imaginatív pszichoterápia – Magyar Komplex Pszichoterápiás Egyesület",
-    "email": "szilinora@gmail.com",
-    "phone": "+36-30/195-5387",
-    "hours": "Szerda délelőtt, Péntek délután",
-    "audience": "adult",
-    "sites": [
-      "gellert"
     ]
   }
 ]

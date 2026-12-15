@@ -69,6 +69,7 @@ check "unknown colleague"  404 "$(fetch "$BASE/szakemberek/nincs-ilyen-szakember
 check "unknown service"    404 "$(fetch "$BASE/szolgaltatasok/nincs-ilyen")"
 grep -q 'name="robots" content="noindex"' "$TMP/page" && ok "404 page is noindex" || bad "404 page is indexable"
 check "unknown API route"  404 "$(fetch "$BASE/api/nincs-ilyen")"
+check "former /gellert/ pages are gone" 410 "$(fetch "$BASE/gellert/")"
 
 echo
 echo "=== known data errors are gone ==="

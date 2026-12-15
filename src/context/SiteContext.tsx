@@ -1,10 +1,10 @@
 import { createContext, useContext } from "react";
 
 export interface SiteConfig {
-  key: "zuglo" | "gellert";
-  apiBase: string;   // "/api" or "/api/gellert"
-  basePath: string;  // "/" or "/gellert"
-  therapistRoute: string; // "/szakemberek" or "/gellert/szakemberek"
+  key: "zuglo";
+  apiBase: string;   // "/api"
+  basePath: string;  // "/"
+  therapistRoute: string; // "/szakemberek"
 }
 
 const SiteContext = createContext<SiteConfig>({

@@ -24,14 +24,13 @@ const SEED_DIR = process.env.SEED_DIR || join(__dirname, "data");
 const THERAPISTS_FILE       = join(DATA_DIR, "therapists.json");                // unified, has .sites[]
 const SITE_CONTENT_FILE     = join(DATA_DIR, "site-content.json");
 const SOCIAL_POSTS_FILE     = join(DATA_DIR, "social-posts.json");
-const GELLERT_SOCIAL_POSTS_FILE = join(DATA_DIR, "gellert-social-posts.json");
 const UPLOADS_DIR           = join(DATA_DIR, "uploads");
 
 if (!existsSync(DATA_DIR)) mkdirSync(DATA_DIR, { recursive: true });
 if (!existsSync(UPLOADS_DIR)) mkdirSync(UPLOADS_DIR, { recursive: true });
 
 if (SEED_DIR !== DATA_DIR) {
-  for (const file of [THERAPISTS_FILE, SITE_CONTENT_FILE, SOCIAL_POSTS_FILE, GELLERT_SOCIAL_POSTS_FILE]) {
+  for (const file of [THERAPISTS_FILE, SITE_CONTENT_FILE, SOCIAL_POSTS_FILE]) {
     const seed = join(SEED_DIR, basename(file));
     if (!existsSync(file) && existsSync(seed)) {
       copyFileSync(seed, file);
@@ -201,11 +200,8 @@ app.get("/api/version", (_req, res) => {
 });
 
 // --- Search engines & AI crawlers (see seo.js) ---
-// Public origins used in canonicals, sitemaps and structured data. Gellérthegyi
-// pages are served under /gellert on this host; until its own domain points at
-// this app they canonicalise here rather than to a site that serves other pages.
+// Public origin used in canonicals, sitemaps and structured data.
 const ZUGLO_ORIGIN = (process.env.ZUGLO_ORIGIN || "https://zugloirendelo.hu").replace(/\/+$/, "");
-const GELLERT_ORIGIN = (process.env.GELLERT_ORIGIN || ZUGLO_ORIGIN).replace(/\/+$/, "");
 const SITE_DEFAULTS_FILE = join(__dirname, "src", "content", "site-defaults.json");
 
 const DIST_DIR = join(__dirname, "dist");
@@ -216,17 +212,14 @@ const seo = createSeo({
   readSiteContent: () => readJSONObject(SITE_CONTENT_FILE),
   dataFiles: [THERAPISTS_FILE, SITE_CONTENT_FILE],
   zugloOrigin: ZUGLO_ORIGIN,
-  gellertOrigin: GELLERT_ORIGIN,
 });
 
 app.get("/robots.txt", seo.robots);
-app.get("/sitemap.xml", seo.zugloSitemap);
-app.get("/gellert/sitemap.xml", seo.gellertSitemap);
-app.get("/llms.txt", seo.zugloLlms);
-app.get("/gellert/llms.txt", seo.gellertLlms);
+app.get("/sitemap.xml", seo.sitemap);
+app.get("/llms.txt", seo.llms);
 
 // --- Serve Vite build output in production ---
-// index:false so "/" and "/gellert/" go through the page renderer instead of
+// index:false so "/" goes through the page renderer instead of
 // being answered with the bare SPA shell.
 if (existsSync(DIST_DIR)) {
   app.use(express.static(DIST_DIR, { index: false }));
@@ -297,16 +290,6 @@ app.get("/api/therapists", (_req, res) => {
   res.json(readJSON(THERAPISTS_FILE).filter((t) => (t.sites || []).includes("zuglo")));
 });
 app.get("/api/therapists/:slug", (req, res) => {
-  const t = readJSON(THERAPISTS_FILE).find((t) => t.slug === req.params.slug);
-  if (!t) return res.status(404).json({ error: "Therapist not found" });
-  res.json(t);
-});
-
-// Gellérthegyi public routes
-app.get("/api/gellert/therapists", (_req, res) => {
-  res.json(readJSON(THERAPISTS_FILE).filter((t) => (t.sites || []).includes("gellert")));
-});
-app.get("/api/gellert/therapists/:slug", (req, res) => {
   const t = readJSON(THERAPISTS_FILE).find((t) => t.slug === req.params.slug);
   if (!t) return res.status(404).json({ error: "Therapist not found" });
   res.json(t);
@@ -522,48 +505,6 @@ app.post("/api/social-posts/generate", requireAuth, (_req, res) => {
   });
 });
 
-// ─── Gellérthegyi social posts ────────────────────────────────────────────────
-
-app.get("/api/gellert/social-posts", (_req, res) => {
-  let posts = readJSON(GELLERT_SOCIAL_POSTS_FILE);
-  const { status } = _req.query;
-  if (status) posts = posts.filter((p) => p.status === status);
-  res.json(posts.sort((a, b) => new Date(b.created_at) - new Date(a.created_at)));
-});
-
-app.post("/api/gellert/social-posts", requireAgentKey, (req, res) => {
-  const posts = readJSON(GELLERT_SOCIAL_POSTS_FILE);
-  const post = {
-    id: randomUUID(), created_at: new Date().toISOString(),
-    type: req.body.type || "research", topic: req.body.topic || "",
-    sources: req.body.sources || [], fb_caption: req.body.fb_caption || "",
-    ig_caption: req.body.ig_caption || "", hashtags: req.body.hashtags || [],
-    image_prompt: req.body.image_prompt || "",
-    status: "pending", posted_fb_at: null, posted_ig_at: null,
-  };
-  posts.unshift(post);
-  writeJSON(GELLERT_SOCIAL_POSTS_FILE, posts);
-  res.status(201).json(post);
-});
-
-app.put("/api/gellert/social-posts/:id", requireAuth, (req, res) => {
-  const posts = readJSON(GELLERT_SOCIAL_POSTS_FILE);
-  const idx = posts.findIndex((p) => p.id === req.params.id);
-  if (idx === -1) return res.status(404).json({ error: "Post not found" });
-  posts[idx] = { ...posts[idx], ...req.body, id: req.params.id };
-  writeJSON(GELLERT_SOCIAL_POSTS_FILE, posts);
-  res.json(posts[idx]);
-});
-
-app.delete("/api/gellert/social-posts/:id", requireAuth, (req, res) => {
-  const posts = readJSON(GELLERT_SOCIAL_POSTS_FILE);
-  const idx = posts.findIndex((p) => p.id === req.params.id);
-  if (idx === -1) return res.status(404).json({ error: "Post not found" });
-  posts.splice(idx, 1);
-  writeJSON(GELLERT_SOCIAL_POSTS_FILE, posts);
-  res.status(204).end();
-});
-
 // ─── Admin pages (password-gated before the SPA is ever served) ───────────────
 if (existsSync(DIST_DIR)) {
   const serveAdmin = (indexPath) => (req, res) => {
@@ -588,7 +529,6 @@ if (existsSync(DIST_DIR)) {
   });
 
   app.get("/admin", serveAdmin(join(DIST_DIR, "index.html")));
-  app.get("/gellert/admin", serveAdmin(join(DIST_DIR, "gellert", "index.html")));
 }
 
 // ─── Unknown API routes ───────────────────────────────────────────────────────
