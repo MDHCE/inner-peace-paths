@@ -78,6 +78,7 @@ grep -q '000-0000' "$TMP/page" && bad "placeholder phone number still present" |
 grep -q '"Psychiatry"' "$TMP/page" && bad "medicalSpecialty Psychiatry still present" || ok "no Psychiatry specialty"
 grep -q 'lovable.app' "$TMP/page" && bad "Lovable preview image still used" || ok "no Lovable preview image"
 grep -q 'gellerthegyirendelo' "$TMP/page" && bad "homepage references the Gellért site" || ok "homepage does not link to the Gellért site"
+grep -qE '414 ?0?0? ?29|4140029' "$TMP/page" && bad "old Gellért booking number still shown (check Admin → Kapcsolat → Telefon)" || ok "old Gellért booking number gone"
 
 echo
 echo "passed: $pass   failed: $fail"

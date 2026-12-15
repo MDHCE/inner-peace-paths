@@ -44,7 +44,7 @@ export const slugify = (s) =>
     .replace(/^-+|-+$/g, "")
     .slice(0, 60);
 
-// "06 30 414 0029" → "+36 30 414 0029"
+// "06 70 622 4194" → "+36 70 622 4194"
 const intlPhone = (p) => {
   const t = String(p ?? "").trim();
   if (!t) return "";
